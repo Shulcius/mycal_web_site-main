@@ -76,10 +76,7 @@ export const projects: Project[] = [
         ],
         role: 'Продуктовая разработка, архитектура, реализация ключевых модулей',
         duration: 'В разработке',
-        images: [
-            'https://picsum.photos/seed/mikoaal-cardiocare1/1200/675',
-            'https://picsum.photos/seed/mikoaal-cardiocare2/1200/675',
-        ],
+        images: ['/projects/img.png', '/projects/img_1.png', '/projects/img_2.png', '/projects/img_3.png'],
         featured: false,
     },
     {
@@ -107,10 +104,7 @@ export const projects: Project[] = [
         ],
         role: 'Разработка конструкции, электроники и ПО сбора данных',
         duration: 'По договору с вузом',
-        images: [
-            'https://picsum.photos/seed/mikoaal-tensometer1/1200/675',
-            'https://picsum.photos/seed/mikoaal-tensometer2/1200/675',
-        ],
+        images: ['/projects/img_4.png'],
         featured: true,
     },
     {
@@ -138,7 +132,7 @@ export const projects: Project[] = [
         ],
         role: 'R&D, прототипирование, ПО управления (по мере готовности)',
         duration: 'В разработке',
-        images: ['https://picsum.photos/seed/mikoaal-plasticdryer1/1200/675'],
+        images: ['/projects/img_5.png', '/projects/img_6.png'],
         featured: false,
     },
 ];

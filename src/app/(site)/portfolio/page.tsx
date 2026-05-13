@@ -96,7 +96,7 @@ export default function PortfolioPage() {
                                 <span className="font-semibold">{allTechnologies.length}</span> технологий
                             </div>
                             <div className="px-4 py-2 bg-white/10 backdrop-blur-sm rounded-lg">
-                                <span className="font-semibold">100%</span> довольных клиентов
+                                <span className="font-semibold">{completedCount}</span> сдано
                             </div>
                         </div>
                     </motion.div>
@@ -212,7 +212,7 @@ export default function PortfolioPage() {
                         </div>
                         <div className="text-center">
                             <div className="text-3xl font-bold text-accent mb-2">100%</div>
-                            <div className="text-gray-600">Успешной сдачи</div>
+                            <div className="text-gray-600">Ответственность за результат</div>
                         </div>
                         <div className="text-center">
                             <div className="text-3xl font-bold text-accent mb-2">2 года</div>

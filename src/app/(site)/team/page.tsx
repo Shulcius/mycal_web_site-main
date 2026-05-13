@@ -1,25 +1,69 @@
 'use client';
 
 import { motion } from 'framer-motion';
-import { useState } from 'react';
-import { Brain, Palette, Cpu, Sparkles, Target, Zap, Users, BarChart, Code, Eye } from 'lucide-react';
-import { projects } from '@/data/projects';
+import Image from 'next/image';
+import Link from 'next/link';
+import { useMemo, useState } from 'react';
+import { Brain, Palette, Cpu, Sparkles, Target, Zap, Users, BarChart, Eye } from 'lucide-react';
+import { projects as portfolioProjects, type Project } from '@/data/projects';
+
+type TeamCaseFilter = 'all' | 'ml' | 'web' | 'industrial';
+
+function matchesTeamFilter(project: Project, filter: TeamCaseFilter) {
+    if (filter === 'all') return true;
+    if (filter === 'ml') return project.categories.includes('ml');
+    if (filter === 'web') return project.categories.includes('web') || project.categories.includes('mobile');
+    if (filter === 'industrial') {
+        return project.categories.includes('industrial') || project.categories.includes('prototype');
+    }
+    return true;
+}
+
+function caseBadgeLabel(project: Project) {
+    if (project.categories.includes('ml')) return 'AI & CV';
+    if (project.categories.includes('web') || project.categories.includes('mobile')) return 'Веб и сервисы';
+    if (project.categories.includes('prototype')) return 'Прототип / R&D';
+    if (project.categories.includes('industrial')) return 'Промышленность';
+    return 'Проект';
+}
+
+const projectTeamIds: Record<string, Array<'director' | 'designer' | 'embedded'>> = {
+    'petrographic-analyzer': ['director', 'embedded', 'designer'],
+    'cardiocare-telemed': ['director', 'designer'],
+    'tensometer-kuzgtu': ['embedded', 'director'],
+    'plastic-reel-dryer': ['embedded', 'director'],
+};
 
 export default function TeamPage() {
-    const [activeFilter, setActiveFilter] = useState('all');
+    const [activeFilter, setActiveFilter] = useState<TeamCaseFilter>('all');
 
-    // Фильтр проектов по специализации
-    const projectFilters = [
+    const projectFilters: { id: TeamCaseFilter; label: string }[] = [
         { id: 'all', label: 'Все проекты' },
         { id: 'ml', label: 'AI & CV' },
-        { id: 'web', label: 'Веб' },
-        { id: 'embedded', label: 'Embedded' },
+        { id: 'web', label: 'Веб и сервисы' },
+        { id: 'industrial', label: 'Промышленность' },
     ];
 
-    // Данные о команде с акцентом на вклад в проекты
+    const caseRows = useMemo(() => {
+        return portfolioProjects
+            .filter((p) => matchesTeamFilter(p, activeFilter))
+            .map((p) => ({
+                project: p,
+                teamIds: (projectTeamIds[p.id] ?? ['director']) as Array<'director' | 'designer' | 'embedded'>,
+                challenge: p.challenges[0] ?? p.shortDescription,
+                solution: `Стек: ${p.technologies.slice(0, 6).join(', ')}${p.technologies.length > 6 ? '…' : ''}`,
+                result: p.results[0] ?? '—',
+                metrics: [
+                    p.status === 'completed' ? 'Сдан' : 'В работе',
+                    String(p.year),
+                    p.duration,
+                ] as string[],
+            }));
+    }, [activeFilter]);
+
     const teamMembers = [
         {
-            id: 'director',
+            id: 'director' as const,
             name: 'Шуликов Константин Станиславович',
             role: 'Директор / Фаундер',
             specialization: 'ML & Computer Vision',
@@ -28,10 +72,10 @@ export default function TeamPage() {
             expertise: ['OpenCV', 'TensorFlow Lite', 'ONNX', 'Python', 'Архитектура ML-систем'],
             color: 'from-cyan-500 to-blue-600',
             icon: <Brain className="w-5 h-5" />,
-            contribution: 'За 3 года запустил 12+ ML-моделей в продакшн',
+            contribution: 'Архитектура и ML для петрографического комплекса, продуктовая разработка CardioCare',
         },
         {
-            id: 'designer',
+            id: 'designer' as const,
             name: 'Чукичева Елизавета',
             role: 'Дизайнер',
             specialization: 'UI/UX & Брендинг',
@@ -40,10 +84,10 @@ export default function TeamPage() {
             expertise: ['Figma', 'Прототипирование', 'Дизайн-системы', 'Визуальный сторителлинг'],
             color: 'from-violet-500 to-purple-600',
             icon: <Palette className="w-5 h-5" />,
-            contribution: 'Увеличила конверсию в ключевых интерфейсах на 40%+',
+            contribution: 'UX/UI для промышленного ПО, телемедицинского сервиса и корпоративных материалов',
         },
         {
-            id: 'embedded',
+            id: 'embedded' as const,
             name: 'Пешков Сергей',
             role: 'Embedded Разработчик',
             specialization: 'Встраиваемые системы',
@@ -52,61 +96,9 @@ export default function TeamPage() {
             expertise: ['C/C++', 'Cortex-M0+', 'FreeRTOS', 'STM32', 'Аппаратная оптимизация'],
             color: 'from-emerald-500 to-green-600',
             icon: <Cpu className="w-5 h-5" />,
-            contribution: 'Снизил энергопотребление устройств на 60%',
+            contribution: 'Встраиваемое ПО и электроника: ПАК, тензодатчик для КузГТУ, узлы сушилки',
         },
     ];
-
-    // Портфолио проектов, оформленное как кейсы
-    const projects = [
-        {
-            id: 1,
-            title: 'Система контроля качества на производстве',
-            category: 'ml',
-            team: ['director', 'designer', 'embedded'],
-            challenge: 'Автоматический брак на конвейере с точностью выше человеческого глаза.',
-            solution: 'Кастомная CNN-модель на TensorFlow Lite, развернутая на камере с чипом Cortex-M.',
-            result: 'Выявление 99.7% дефектов, экономия $50к/год на ручной проверке.',
-            imageColor: 'bg-gradient-to-br from-cyan-100 to-blue-100',
-            metrics: ['99.7%', 'точность', '$50K', 'экономия/год'],
-        },
-        {
-            id: 2,
-            title: 'Панель управления для IoT-парка',
-            category: 'web',
-            team: ['designer', 'director'],
-            challenge: 'Десятки тысяч устройств и непонятная куча данных для менеджеров.',
-            solution: 'Дашборд на Next.js 14 с картой устройств в реальном времени и умными алертами.',
-            result: 'Время на принятие решений сократилось с часов до минут.',
-            imageColor: 'bg-gradient-to-br from-violet-100 to-purple-100',
-            metrics: ['10K+', 'устройств', 'Минуты', 'на решение'],
-        },
-        {
-            id: 3,
-            title: 'Умный датчик для сельского хозяйства',
-            category: 'embedded',
-            team: ['embedded', 'director'],
-            challenge: 'Анализ состояния растений прямо в поле без интернета и с годом от батареи.',
-            solution: 'Кастомная плата с ML-моделью для классификации болезней растений.',
-            result: 'Автономность 14 месяцев, точность диагностики — 96%.',
-            imageColor: 'bg-gradient-to-br from-emerald-100 to-green-100',
-            metrics: ['96%', 'точность', '14 мес.', 'от батареи'],
-        },
-        {
-            id: 4,
-            title: 'CV-модуль для роботизированной сборки',
-            category: 'ml',
-            team: ['director', 'embedded'],
-            challenge: 'Робот не мог отличать деталь А от детали Б в плохом освещении.',
-            solution: 'Гибридная модель (традиционное CV + маленькая нейросеть).',
-            result: 'Надежность распознавания выросла до 99.9% в любых условиях.',
-            imageColor: 'bg-gradient-to-br from-blue-100 to-cyan-100',
-            metrics: ['99.9%', 'надежность', '24/7', 'работа'],
-        },
-    ];
-
-    const filteredProjects = activeFilter === 'all'
-        ? projects
-        : projects.filter(p => p.category === activeFilter);
 
     return (
         <div className="min-h-screen bg-white">
@@ -137,16 +129,15 @@ export default function TeamPage() {
                         </h1>
 
                         <p className="text-xl text-gray-600 max-w-3xl mx-auto mb-10">
-                            За 3 года мы прошли путь от идеи до десятков внедренных решений.
-                            Наша сила — в глубинном погружении в задачу и полном цикле реализации:
-                            от алгоритма на микроконтроллере до интерфейса для пользователя.
+                            С 2023 года делаем программно-аппаратные комплексы, встраиваемые системы и сервисы.
+                            Сила команды — в полном цикле: от схемы и прошивки до интерфейса и сдачи заказчику.
                         </p>
 
                         {/* Ключевые цифры-метрики в Pinterest-стиле */}
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 max-w-2xl mx-auto">
                             {[
                                 { value: '3', label: 'года глубокой экспертизы', icon: <Target /> },
-                                { value: String(projects.length), label: 'в портфолио компании', icon: <Zap /> },
+                                { value: String(portfolioProjects.length), label: 'в портфолио компании', icon: <Zap /> },
                                 { value: '100%', label: 'фокус на результате', icon: <BarChart /> },
                                 { value: '1', label: 'единая команда', icon: <Users /> },
                             ].map((stat, idx) => (
@@ -308,8 +299,12 @@ export default function TeamPage() {
                         <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-4">
                             Наши проекты
                         </h2>
-                        <p className="text-gray-600 max-w-2xl mx-auto mb-8">
-                            Каждый проект — это решение конкретной проблемы. Мы фокусируемся на результате, который можно измерить.
+                        <p className="text-gray-600 max-w-2xl mx-auto mb-3">
+                            Те же проекты, что в разделе{' '}
+                            <Link href="/portfolio" className="text-accent font-medium hover:underline">
+                                Портфолио
+                            </Link>
+                            . Ниже — задача, подход и результат в работе команды.
                         </p>
 
                         {/* Фильтры */}
@@ -317,6 +312,7 @@ export default function TeamPage() {
                             {projectFilters.map((filter) => (
                                 <button
                                     key={filter.id}
+                                    type="button"
                                     onClick={() => setActiveFilter(filter.id)}
                                     className={`px-5 py-2.5 rounded-full font-medium transition-all ${
                                         activeFilter === filter.id
@@ -332,46 +328,48 @@ export default function TeamPage() {
 
                     {/* Сетка проектов в стиле Pinterest (разная высота) */}
                     <div className="grid md:grid-cols-2 lg:grid-cols-2 gap-8">
-                        {filteredProjects.map((project) => {
-                            const projectTeam = teamMembers.filter(m => project.team.includes(m.id));
+                        {caseRows.map(({ project: p, teamIds, challenge, solution, result, metrics }) => {
+                            const projectTeam = teamMembers.filter((m) => teamIds.includes(m.id));
+                            const cover = p.images[0];
                             return (
                                 <motion.div
-                                    key={project.id}
+                                    key={p.id}
                                     layout
                                     initial={{ opacity: 0 }}
                                     animate={{ opacity: 1 }}
-                                    className="group cursor-pointer"
+                                    className="group"
                                 >
-                                    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 h-full">
-                                        {/* Верхняя цветная плашка */}
-                                        <div className={`h-48 ${project.imageColor} relative overflow-hidden`}>
-                                            <div className="absolute inset-0 flex items-center justify-center">
-                                                <div className="text-5xl opacity-20">
-                                                    {project.category === 'ml' && <Brain />}
-                                                    {project.category === 'web' && <Code />}
-                                                    {project.category === 'embedded' && <Cpu />}
-                                                </div>
-                                            </div>
-                                            {/* Бейдж категории */}
-                                            <div className="absolute top-4 left-4">
-                        <span className="px-3 py-1 bg-white/90 backdrop-blur-sm text-gray-800 text-xs font-medium rounded-full">
-                          {projectFilters.find(f => f.id === project.category)?.label}
-                        </span>
+                                    <div className="bg-white rounded-2xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 h-full flex flex-col">
+                                        <div className="relative h-48 w-full shrink-0 bg-gray-100">
+                                            {cover ? (
+                                                <Image
+                                                    src={cover}
+                                                    alt={p.title}
+                                                    fill
+                                                    className="object-cover"
+                                                    sizes="(max-width: 1024px) 100vw, 560px"
+                                                />
+                                            ) : null}
+                                            <div className="absolute inset-0 bg-gradient-to-t from-black/25 to-transparent pointer-events-none" />
+                                            <div className="absolute top-4 left-4 z-10">
+                                                <span className="px-3 py-1 bg-white/90 backdrop-blur-sm text-gray-800 text-xs font-medium rounded-full">
+                                                    {caseBadgeLabel(p)}
+                                                </span>
                                             </div>
                                         </div>
 
-                                        <div className="p-6">
-                                            <h3 className="text-xl font-bold text-gray-900 mb-4 group-hover:text-blue-600 transition-colors">
-                                                {project.title}
+                                        <div className="p-6 flex flex-col flex-1">
+                                            <h3 className="text-xl font-bold text-gray-900 mb-1 group-hover:text-blue-600 transition-colors">
+                                                {p.title}
                                             </h3>
+                                            <p className="text-sm text-gray-500 mb-4">{p.subtitle}</p>
 
-                                            {/* Участники проекта (аватарки) */}
                                             <div className="flex items-center gap-2 mb-6">
                                                 <div className="flex -space-x-2">
-                                                    {projectTeam.map(member => (
+                                                    {projectTeam.map((member) => (
                                                         <div
                                                             key={member.id}
-                                                            className={`w-8 h-8 rounded-full border-2 border-white bg-gradient-to-r ${member.color} flex items-center justify-center text-white text-xs`}
+                                                            className={`w-8 h-8 rounded-full border-2 border-white bg-gradient-to-r ${member.color} flex items-center justify-center text-white text-xs font-medium`}
                                                             title={member.name}
                                                         >
                                                             {member.name.charAt(0)}
@@ -379,42 +377,40 @@ export default function TeamPage() {
                                                     ))}
                                                 </div>
                                                 <span className="text-sm text-gray-500">
-                          Команда: {projectTeam.map(m => m.role.split('/')[0]).join(', ')}
-                        </span>
+                                                    {projectTeam.map((m) => m.role.split('/')[0]).join(', ')}
+                                                </span>
                                             </div>
 
-                                            {/* Кейс по формуле: Задача → Решение → Результат */}
-                                            <div className="space-y-4">
+                                            <div className="space-y-4 flex-1">
                                                 <div>
                                                     <div className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
-                                                        <Target className="w-4 h-4" />
+                                                        <Target className="w-4 h-4 shrink-0" />
                                                         Задача
                                                     </div>
-                                                    <p className="text-gray-600 text-sm">{project.challenge}</p>
+                                                    <p className="text-gray-600 text-sm">{challenge}</p>
                                                 </div>
 
                                                 <div>
                                                     <div className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
-                                                        <Eye className="w-4 h-4" />
+                                                        <Eye className="w-4 h-4 shrink-0" />
                                                         Решение
                                                     </div>
-                                                    <p className="text-gray-600 text-sm">{project.solution}</p>
+                                                    <p className="text-gray-600 text-sm">{solution}</p>
                                                 </div>
 
                                                 <div>
                                                     <div className="flex items-center gap-2 text-sm font-medium text-gray-700 mb-1">
-                                                        <BarChart className="w-4 h-4" />
+                                                        <BarChart className="w-4 h-4 shrink-0" />
                                                         Результат
                                                     </div>
-                                                    <p className="text-gray-600 text-sm">{project.result}</p>
+                                                    <p className="text-gray-600 text-sm">{result}</p>
                                                 </div>
                                             </div>
 
-                                            {/* Метрики в виде стикеров */}
                                             <div className="flex flex-wrap gap-3 mt-6 pt-6 border-t border-gray-200">
-                                                {project.metrics.map((metric, idx) => (
+                                                {metrics.map((metric, idx) => (
                                                     <div
-                                                        key={idx}
+                                                        key={`${p.id}-m-${idx}`}
                                                         className={`px-3 py-1.5 rounded-lg ${
                                                             idx % 2 === 0
                                                                 ? 'bg-cyan-50 text-cyan-700'
