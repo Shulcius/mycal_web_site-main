@@ -1,0 +1,208 @@
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/700.css';
+@import '@fontsource/jetbrains-mono/400.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        --background: 0 0% 100%;
+        --foreground: 0 0% 10%;
+    }
+
+    html {
+        scroll-behavior: smooth;
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+    }
+
+    /* отступ при переходе по якорю — фиксированная шапка */
+    [id='about'],
+    [id='project'],
+    [id='services'],
+    [id='legal'] {
+        scroll-margin-top: 5rem;
+    }
+
+    a:focus-visible,
+    button:focus-visible {
+        @apply outline outline-2 outline-offset-2 outline-accent/70 rounded-sm;
+    }
+
+    body {
+        /* ✅ ИСПРАВЛЕНО: bg-background заменен на bg-white */
+        @apply bg-white text-primary antialiased overflow-x-hidden;
+    }
+}
+
+@layer components {
+    .glass-card {
+        @apply bg-white/80 backdrop-blur-xl border border-white/20 shadow-2xl;
+    }
+
+    .gradient-text {
+        @apply bg-gradient-to-r from-accent via-blue-500 to-accent-light bg-clip-text text-transparent;
+        background-size: 200% auto;
+    }
+
+    .hover-lift {
+        @apply transition-all duration-500 hover:-translate-y-2 hover:shadow-2xl;
+    }
+
+    .grid-pattern {
+        background-image:
+                linear-gradient(to right, #f0f0f0 1px, transparent 1px),
+                linear-gradient(to bottom, #f0f0f0 1px, transparent 1px);
+        background-size: 50px 50px;
+    }
+}
+
+@layer utilities {
+    .text-balance {
+        text-wrap: balance;
+    }
+
+    .animate-gradient {
+        animation: gradient 8s ease infinite;
+        background-size: 200% 200%;
+    }
+
+    .bg-grid-white {
+        background-image: url("data:image/svg+xml,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' width='32' height='32' fill='none' stroke='rgb(255 255 255 / 0.05)'%3e%3cpath d='M0 .5H31.5V32'/%3e%3c/svg%3e");
+    }
+}
+
+.accent-glow {
+    box-shadow: 0 0 40px rgba(0, 102, 255, 0.3);
+}
+
+.section-spacing {
+    @apply py-16 md:py-24;
+}
+/* Темная тема для страницы технологий */
+.dark-gradient-bg {
+    background: linear-gradient(135deg,
+    #0a0a0a 0%,
+    #1a1a1a 25%,
+    #0f172a 50%,
+    #1a1a1a 75%,
+    #0a0a0a 100%
+    );
+    background-size: 400% 400%;
+    animation: gradientShift 15s ease infinite;
+}
+
+@keyframes gradientShift {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+}
+
+/* Эффекты стекла для карточек */
+.glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow:
+            0 8px 32px 0 rgba(0, 102, 255, 0.1),
+            inset 0 1px 0 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Анимация свечения */
+.glow {
+    animation: glow 2s ease-in-out infinite alternate;
+}
+
+@keyframes glow {
+    from {
+        box-shadow:
+                0 0 20px rgba(0, 102, 255, 0.2),
+                0 0 40px rgba(0, 102, 255, 0.1);
+    }
+    to {
+        box-shadow:
+                0 0 30px rgba(0, 102, 255, 0.4),
+                0 0 60px rgba(0, 102, 255, 0.2);
+    }
+}
+
+/* Градиенты для категорий */
+.gradient-frontend {
+    background: linear-gradient(135deg, #3b82f6, #60a5fa);
+}
+
+.gradient-backend {
+    background: linear-gradient(135deg, #10b981, #34d399);
+}
+
+.gradient-ai {
+    background: linear-gradient(135deg, #8b5cf6, #d946ef);
+}
+
+.gradient-devops {
+    background: linear-gradient(135deg, #f59e0b, #f97316);
+}
+
+.gradient-mobile {
+    background: linear-gradient(135deg, #6366f1, #8b5cf6);
+}
+
+.gradient-data {
+    background: linear-gradient(135deg, #06b6d4, #10b981);
+}
+
+/* Цветной текст */
+.text-gradient {
+    background: var(--accent-gradient);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* Яркие карточки */
+.vibrant-card {
+    background: linear-gradient(145deg,
+    rgba(255, 255, 255, 0.1) 0%,
+    rgba(255, 255, 255, 0.05) 100%);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow:
+            0 20px 40px rgba(0, 0, 0, 0.3),
+            inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+/* Неоновые тени */
+.neon-shadow {
+    box-shadow:
+            0 0 30px rgba(59, 130, 246, 0.3),
+            0 0 60px rgba(59, 130, 246, 0.15);
+}
+
+/* Анимация пульсации */
+@keyframes pulse-glow {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.7; }
+}
+
+.pulse-glow {
+    animation: pulse-glow 2s ease-in-out infinite;
+}
+
+/* Простые анимации для страницы технологий */
+@keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-10px); }
+}
+
+.float-animation {
+    animation: float 3s ease-in-out infinite;
+}
+
+/* Гладкие переходы */
+* {
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
